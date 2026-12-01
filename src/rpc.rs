@@ -21,10 +21,11 @@ use crate::pe::functions::functions_file;
 use crate::pe::parse_file;
 use crate::props::component_props;
 use crate::symbols::{changed_symbols, Hunk};
+use crate::test_extract::extract_tests;
 use crate::tokens;
 
 /// The protocol version; a client refuses a different major version.
-pub const PROTOCOL: &str = "1.6.0";
+pub const PROTOCOL: &str = "1.7.0";
 
 /// The most hunks one `ast.changed_symbols` request may carry; more is refused with -32602.
 pub const MAX_HUNKS: usize = 10_000;
@@ -40,6 +41,7 @@ const METHODS: &[(&str, Handler)] = &[
     ("ast.last_complete_node", ast_last_node),
     ("ast.changed_symbols", ast_changed),
     ("ast.defs_uses", ast_defs_uses),
+    ("extract.tests", extract_tests_rpc),
     ("pe.parse", pe_parse),
     ("bin.functions", bin_functions),
     ("bin.inspect", bin_inspect),
@@ -80,6 +82,12 @@ struct ChangedParams {
 struct DefsUsesParams {
     source: String,
     ranges: Vec<Hunk>,
+}
+
+#[derive(Deserialize)]
+struct ExtractParams {
+    source: String,
+    path: String,
 }
 
 #[derive(Deserialize)]
@@ -191,6 +199,14 @@ fn ast_changed(params: Value) -> Result<Value, CoreError> {
 fn ast_defs_uses(params: Value) -> Result<Value, CoreError> {
     call_lang(params, |lang, p: DefsUsesParams| {
         Ok(defs_uses(lang, &p.source, &p.ranges))
+    })
+}
+
+/// `extract.tests`: the test helpers, fixtures, page objects, step definitions and specs of one file
+/// (`proto/test_extract.json`).
+fn extract_tests_rpc(params: Value) -> Result<Value, CoreError> {
+    call_lang(params, |lang, p: ExtractParams| {
+        Ok(json!({"chunks": extract_tests(lang, &p.source, &p.path)}))
     })
 }
 

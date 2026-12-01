@@ -35,6 +35,8 @@ fn health_reports_name_and_protocol() {
 #[case::blake3_b64("hash.blake3", json!({"data_b64": "YWJj"}), "/result/hex", json!("6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"))]
 #[case::chunk("hash.chunk_id", json!({"path": "a", "symbol": "b", "content": "c"}), "/result/hex", json!(chunk_id("a", "b", "c")))]
 #[case::tokens("tokens.count", json!({"model": "qwen", "text": "abcd"}), "/result", json!({"count": 2, "exact": false}))]
+#[case::extract_tests("extract.tests", json!({"lang": "go", "source": "package p\nfunc TestX(t *testing.T) {}\n", "path": "p/x_test.go"}), "/result/chunks/0/symbol", json!("TestX"))]
+#[case::extract_tests_namespace("extract.tests", json!({"lang": "go", "source": "package p\nfunc TestX(t *testing.T) {}\n", "path": "p/x_test.go"}), "/result/chunks/0/namespace", json!("test_specs"))]
 #[case::component_props("ast.component_props", json!({"lang": "svelte", "source": "<script>\nlet { a = 1 } = $props();\n</script>\n"}), "/result/props/0/name", json!("a"))]
 fn answers(
     #[case] method: &str,
@@ -55,6 +57,8 @@ fn answers(
 #[case::unknown_language_props("ast.component_props", json!({"lang": "cobol", "source": ""}), -32602, None)]
 #[case::missing_field_defs_uses("ast.defs_uses", json!({"lang": "go", "source": ""}), -32602, None)]
 #[case::missing_field_props("ast.component_props", json!({"lang": "svelte"}), -32602, None)]
+#[case::missing_path_extract("extract.tests", json!({"lang": "go", "source": ""}), -32602, None)]
+#[case::unknown_language_extract("extract.tests", json!({"lang": "cobol", "source": "", "path": "x"}), -32602, None)]
 #[case::missing_field("ast.complexity", json!({"lang": "go"}), -32602, None)]
 #[case::missing_path_functions("bin.functions", json!({}), -32602, None)]
 #[case::no_such_file_functions("bin.functions", json!({"path": "/no/such/dir/x.exe"}), -32602, Some("not_pe"))]
@@ -377,5 +381,5 @@ fn bin_inspect_reads_a_pe_image_like_pe_parse_does() {
 #[test]
 fn an_older_sidecar_method_is_still_unknown_to_health() {
     let r = request("health", json!({}));
-    assert_eq!(r.pointer("/result/protocol"), Some(&json!("1.6.0")));
+    assert_eq!(r.pointer("/result/protocol"), Some(&json!("1.7.0")));
 }
