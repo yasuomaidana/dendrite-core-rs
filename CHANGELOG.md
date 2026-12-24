@@ -4,9 +4,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 - `extract.tests`: `{lang, source, path}` returns the test helpers, fixtures, page objects, step definitions, table builders and specs of one Rust, Go, TypeScript or JavaScript file as `TestChunk`s for the rag-rs test namespaces. The contract is published in `proto/test_extract.json`. Protocol 1.7.0 (DCORE-37).
 - `extract.tests` treats test-support modules as helper files: the exported functions of a file whose name contains `harness`, `test-utils`, `testUtils`, `test-helpers` or `testing` (case-insensitive, not `.spec.` or `.test.` files) are `helper` chunks in `test_helpers` (DCORE-38).
+
+### Changed
+- CI: pull requests that change only documentation skip the build, lint, test and gate steps; `scripts/ci-scope.sh` decides.
+
+### Fixed
+- Tests: the early return of the result cache is covered by a deterministic test, so the 100% coverage check no longer fails by timing (DCORE-38).
 
 ## [0.2.0] - 2026-11-26
 
