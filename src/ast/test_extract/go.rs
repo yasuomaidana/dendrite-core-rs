@@ -1,9 +1,9 @@
 //! Go: `TestXxx`/`BenchmarkXxx`/`FuzzXxx` specs, functions that start with `t.Helper()`, table builders (functions
-//! of a `_test.go` file returning `[]struct{...}`), and exported functions in helper directories (`testkit/`).
+//! of a `_test.go` file returning `[]struct{...}`), and exported functions in helper files (`testkit/`, `harness.go`).
 
 use tree_sitter::Node;
 
-use super::{collapse, find_kind, in_helper_dir, Found, Kind};
+use super::{collapse, find_kind, is_helper_file, Found, Kind};
 use crate::parse::text;
 
 const SPEC_PREFIXES: &[&str] = &["Test", "Benchmark", "Fuzz"];
@@ -22,7 +22,7 @@ fn classify<'t>(node: Node<'t>, src: &[u8], path: &str) -> Option<Found<'t>> {
         Kind::Helper
     } else if test_file && returns_struct_slice(node, src) {
         Kind::TableBuilder
-    } else if name.starts_with(char::is_uppercase) && in_helper_dir(path) {
+    } else if name.starts_with(char::is_uppercase) && is_helper_file(path) {
         Kind::Helper
     } else {
         return None;

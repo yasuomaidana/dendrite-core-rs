@@ -91,7 +91,7 @@ impl<'t> Found<'t> {
     }
 }
 
-/// The test chunks `source` declares. `path` is the repository-relative path: it decides helper directories
+/// The test chunks `source` declares. `path` is the repository-relative path: it decides helper files
 /// and the import path. Languages without a classifier yield nothing.
 pub fn extract_tests(lang: Lang, source: &str, path: &str) -> Vec<TestChunk> {
     let (id, find): (&str, Finder) = match lang {
@@ -164,11 +164,29 @@ const HELPER_DIRS: &[&str] = &[
     "fixtures/",
 ];
 
-/// Whether `path` lies in a helper directory, at the root or below another directory.
-pub(crate) fn in_helper_dir(path: &str) -> bool {
+/// What the lowercased name of a test-support module contains.
+const HELPER_NAMES: &[&str] = &[
+    "harness",
+    "test-utils",
+    "testutils",
+    "test-helpers",
+    "testing",
+];
+
+/// Whether the public functions of `path` are test helpers: it lies in a helper directory, at the root or below
+/// another directory, or its file name is that of a test-support module.
+pub(crate) fn is_helper_file(path: &str) -> bool {
     HELPER_DIRS
         .iter()
         .any(|dir| path.starts_with(dir) || path.contains(&format!("/{dir}")))
+        || is_support_name(path)
+}
+
+/// Whether the file name, in any case, is that of a test-support module and not of its own spec.
+fn is_support_name(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path).to_lowercase();
+    let has = |marks: &[&str]| marks.iter().any(|m| name.contains(m));
+    has(HELPER_NAMES) && !has(ts::SPEC_SUFFIXES)
 }
 
 /// The declaration up to its body, whitespace collapsed.

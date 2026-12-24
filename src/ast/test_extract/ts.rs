@@ -3,15 +3,15 @@
 
 use tree_sitter::Node;
 
-use super::{in_helper_dir, visit, Found, Kind, Namespace};
+use super::{is_helper_file, visit, Found, Kind, Namespace};
 use crate::parse::text;
 
 const SPEC_CALLEES: &[&str] = &["test", "it"];
-const SPEC_SUFFIXES: &[&str] = &[".spec.", ".test."];
+pub(super) const SPEC_SUFFIXES: &[&str] = &[".spec.", ".test."];
 const HELPER_SUFFIXES: &[&str] = &[".helper.", ".helpers."];
 
 pub(super) fn find<'t>(root: Node<'t>, src: &[u8], path: &str) -> Vec<Found<'t>> {
-    let helpers = in_helper_dir(path) || HELPER_SUFFIXES.iter().any(|s| path.contains(s));
+    let helpers = is_helper_file(path) || HELPER_SUFFIXES.iter().any(|s| path.contains(s));
     let specs = SPEC_SUFFIXES.iter().any(|s| path.contains(s));
     let mut out = Vec::new();
     visit(root, &mut |node| {

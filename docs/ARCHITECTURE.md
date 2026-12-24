@@ -148,11 +148,11 @@ The test helpers, fixtures, page objects, step definitions, table builders and s
 
 | Language | Kept |
 |---|---|
-| Rust | `#[fixture]` fixtures; `#[given]`/`#[when]`/`#[then]` (rstest-bdd) step definitions; `#[rstest]` and `#[test]` specs; `pub fn` in a helper directory |
-| Go | `TestX`/`BenchmarkX`/`FuzzX` in `_test.go` (not `TestMain`); functions starting with `t.Helper()`; `_test.go` functions returning `[]struct{...}` (table builders); exported functions in a helper directory |
-| TypeScript, TSX, JavaScript | `x.extend(...)` Playwright fixtures; classes holding a `page: Page` field or constructor parameter (page objects); exported functions in `*.helper.*` files or helper directories; `test('...')`/`it('...')` in `*.spec.*` and `*.test.*` files |
+| Rust | `#[fixture]` fixtures; `#[given]`/`#[when]`/`#[then]` (rstest-bdd) step definitions; `#[rstest]` and `#[test]` specs; `pub fn` in a helper file |
+| Go | `TestX`/`BenchmarkX`/`FuzzX` in `_test.go` (not `TestMain`); functions starting with `t.Helper()`; `_test.go` functions returning `[]struct{...}` (table builders); exported functions in a helper file |
+| TypeScript, TSX, JavaScript | `x.extend(...)` Playwright fixtures; classes holding a `page: Page` field or constructor parameter (page objects); exported functions in `*.helper.*` files and other helper files; `test('...')`/`it('...')` in `*.spec.*` and `*.test.*` files |
 
-Helper directories are `tests/common/`, `tests/support/`, `testkit/`, `testutil/`, `test_utils/`, `helpers/` and `fixtures/`, at the root or below another directory. The import path is the Go package name, the Rust module path (`crate::a::b`, or `common` for `tests/common/mod.rs`) or the TypeScript module path without extension. Other languages yield no chunks. Source: `src/ast/test_extract/` (one classifier per language).
+A helper file lies in a helper directory, or its name contains `harness`, `test-utils`, `testUtils`, `test-helpers` or `testing` (case-insensitive) and neither `.spec.` nor `.test.`. Helper directories are `tests/common/`, `tests/support/`, `testkit/`, `testutil/`, `test_utils/`, `helpers/` and `fixtures/`, at the root or below another directory. The import path is the Go package name, the Rust module path (`crate::a::b`, or `common` for `tests/common/mod.rs`) or the TypeScript module path without extension. Other languages yield no chunks. Source: `src/ast/test_extract/` (one classifier per language).
 
 ## 3. Protocol
 
