@@ -157,6 +157,17 @@ mod tests {
         assert_eq!(cache.stats(), Stats { hits: 0, misses: 2 });
     }
 
+    /// What two threads that missed the same key do, one after the other, so no thread timing is needed.
+    #[test]
+    fn the_first_answer_stays_when_a_key_is_inserted_twice() {
+        let cache = Cache::new(2);
+        let k = key("go", "x");
+        let first = cache.insert(k, value(1));
+        let second = cache.insert(k, value(2));
+        assert!(Arc::ptr_eq(&first, &second), "both share the first answer");
+        assert_eq!(*lookup(&cache, k, 3), value(1));
+    }
+
     #[test]
     fn a_panic_while_holding_the_lock_does_not_wedge_the_cache() {
         let cache = Arc::new(Cache::new(2));
