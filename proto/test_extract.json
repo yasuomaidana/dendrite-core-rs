@@ -16,7 +16,7 @@
       },
       "path": {
         "type": "string",
-        "description": "Repository-relative path, '/'-separated. It decides helper directories (tests/common, testkit, helpers) and the import path."
+        "description": "Repository-relative path, '/'-separated. It decides helper files (directories such as tests/common, testkit and helpers; file names containing harness, test-utils, testUtils, test-helpers or testing) and the import path."
       }
     }
   },

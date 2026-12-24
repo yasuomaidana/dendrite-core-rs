@@ -150,6 +150,17 @@ fn s(symbol: &str, kind: Kind, ns: Namespace) -> (String, Kind, Namespace) {
     s("loginViaApi", Kind::Helper, Namespace::TestHelpers),
     s("seedUser", Kind::Helper, Namespace::TestHelpers),
 ])]
+#[case::ts_harness(Lang::TypeScript, TS_HELPERS, "src/lib/Harness.ts", vec![
+    s("loginViaApi", Kind::Helper, Namespace::TestHelpers),
+    s("seedUser", Kind::Helper, Namespace::TestHelpers),
+])]
+#[case::ts_svelte_test_utils(Lang::TypeScript, TS_HELPERS, "src/lib/render.test-utils.svelte.ts", vec![
+    s("loginViaApi", Kind::Helper, Namespace::TestHelpers),
+    s("seedUser", Kind::Helper, Namespace::TestHelpers),
+])]
+#[case::ts_harness_spec(Lang::TypeScript, TS_HELPERS, "src/lib/Harness.spec.ts", vec![])]
+#[case::go_harness(Lang::Go, GO_TESTKIT, "pkg/server/harness.go", vec![s("StartServer", Kind::Helper, Namespace::TestHelpers)])]
+#[case::rust_harness(Lang::Rust, RUST_HELPER, "src/harness.rs", vec![s("client", Kind::Helper, Namespace::TestHelpers)])]
 #[case::ts_not_a_helper_file(Lang::TypeScript, TS_HELPERS, "src/auth.ts", vec![])]
 #[case::ts_spec(Lang::TypeScript, TS_SPEC, "e2e/login.spec.ts", vec![
     s("logs in", Kind::Spec, Namespace::TestSpecs),
@@ -293,8 +304,17 @@ fn go_import_paths(#[case] source: &str, #[case] want: &str) {
 #[case::tests_common("tests/common/mod.rs", true)]
 #[case::lookalike("pkg/mytestkit/server.go", false)]
 #[case::source("pkg/auth/login.go", false)]
-fn helper_dirs(#[case] path: &str, #[case] want: bool) {
-    assert_eq!(in_helper_dir(path), want);
+#[case::harness("src/loginHarness.ts", true)]
+#[case::test_utils("src/render.test-utils.svelte.ts", true)]
+#[case::test_utils_camel("testUtils.ts", true)]
+#[case::test_helpers("src/test-helpers.js", true)]
+#[case::testing("src/Testing.tsx", true)]
+#[case::harness_directory_only("src/harness/login.ts", false)]
+#[case::harness_spec("src/Harness.spec.ts", false)]
+#[case::test_utils_test("src/test-utils.Test.ts", false)]
+#[case::spec_in_helper_dir("helpers/auth.spec.ts", true)]
+fn helper_files(#[case] path: &str, #[case] want: bool) {
+    assert_eq!(is_helper_file(path), want);
 }
 
 #[rstest]

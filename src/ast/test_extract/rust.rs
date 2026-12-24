@@ -1,9 +1,9 @@
 //! Rust: `#[fixture]` fixtures, rstest-bdd `#[given]`/`#[when]`/`#[then]` step definitions, `#[rstest]` and
-//! `#[test]` specs, and public functions in helper directories (`tests/common/`, `testkit/`, ...).
+//! `#[test]` specs, and public functions in helper files (`tests/common/`, `harness.rs`, ...).
 
 use tree_sitter::Node;
 
-use super::{collapse, find_kind, in_helper_dir, Found, Kind};
+use super::{collapse, find_kind, is_helper_file, Found, Kind};
 use crate::parse::text;
 
 pub(super) fn find<'t>(root: Node<'t>, src: &[u8], path: &str) -> Vec<Found<'t>> {
@@ -20,7 +20,7 @@ fn classify<'t>(node: Node<'t>, src: &[u8], path: &str) -> Option<Found<'t>> {
         Kind::StepDef
     } else if has(&["rstest", "test"]) {
         Kind::Spec
-    } else if is_pub(node) && in_helper_dir(path) {
+    } else if is_pub(node) && is_helper_file(path) {
         Kind::Helper
     } else {
         return None;
